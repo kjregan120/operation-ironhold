@@ -3,7 +3,7 @@
 A complete first-person shooter that runs in a browser tab. One HTML file, no build step,
 no package manager, and not a single image, audio or model file on disk.
 
-**[Play it here](https://starknightt.github.io/operation-ironhold/)**
+**[Play it here](https://operation-ironhold.zerosparse.com/)**
 
 ![Gameplay](screenshots/gameplay.jpg)
 
