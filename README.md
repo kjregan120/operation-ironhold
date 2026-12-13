@@ -33,8 +33,22 @@ Click the page to start. The click is what grants pointer lock, so the game cann
 your mouse until you ask it to. Press `Esc` to release the pointer and pause, then click
 the overlay to resume.
 
-Requires a desktop browser with WebGL and Pointer Lock. There is no touch input, so it
-will not play on a phone.
+Requires a browser with WebGL. On a desktop it uses Pointer Lock; on phones and tablets
+(iPhone, iPad, Android) it switches to on-screen thumb controls automatically. Hold the
+device sideways. On iOS, use Share → Add to Home Screen for a full-screen launch, and turn
+off silent mode to hear the sound. Add `?touch=1` or `?touch=0` to the URL to force a mode.
+
+### Touch controls
+
+| Input | Action |
+| --- | --- |
+| Left thumb, anywhere on the left half | Move (push to the edge to run) |
+| Right thumb drag | Look |
+| `FIRE` | Fire; drag while holding to keep aiming |
+| `AIM` | Toggle aim down sights |
+| `JUMP` / `CROUCH` / `RELOAD` / `RUN` | As on the keyboard (`RUN` also steadies the scope) |
+| `M4` `PUMP` `P-9` `SNIPER` | Pick a weapon |
+| `II` | Pause |
 
 ## Controls
 
