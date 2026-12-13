@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ironhold">
 <title>OPERATION IRONHOLD — Warehouse District</title>
 <meta name="description" content="Ten hostiles hold a container yard. You have three minutes. The entire game — world, weapons, AI and audio — is one 290 KB HTML file with no build step and no asset files.">
 <meta name="author" content="Prasenjit">
@@ -285,6 +289,63 @@
   #boot.hide{display:none;}
   #err{position:absolute;left:0;right:0;bottom:0;max-height:42%;overflow:auto;z-index:99;
     background:rgba(70,0,0,.94);color:#ffd9d5;font:11px/1.55 ui-monospace,Consolas,monospace;padding:10px 14px;display:none;white-space:pre-wrap;}
+  /* ---------------- touch (phones and tablets) ----------------
+     html.touch is set at boot on a coarse primary pointer. Pointer lock does
+     not exist on iOS, so these devices get thumb controls instead. */
+  html.touch{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
+    --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);}
+  html.touch,html.touch body{position:fixed;inset:0;overscroll-behavior:none;touch-action:none;
+    -webkit-touch-callout:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;}
+  #touch{position:absolute;inset:0;z-index:12;display:none;touch-action:none;}
+  html.touch #touch.on{display:block;}
+  #tMove,#tLook{position:absolute;top:0;bottom:0;width:50%;}
+  #tMove{left:0;} #tLook{right:0;}
+  #tStick{position:absolute;width:128px;height:128px;margin:-64px 0 0 -64px;border-radius:50%;pointer-events:none;
+    left:calc(var(--sl) + 100px);top:calc(100% - var(--sb) - 100px);
+    border:2px solid rgba(223,230,236,.22);background:rgba(10,14,18,.22);opacity:.6;transition:opacity .15s;}
+  #tStick.on{opacity:1;}
+  #tKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;
+    background:rgba(223,230,236,.30);border:2px solid rgba(223,230,236,.55);}
+  .tb{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;touch-action:none;
+    font-size:9px;font-weight:700;letter-spacing:.06em;color:#e8eef3;text-shadow:0 1px 3px #000;
+    background:rgba(10,14,18,.40);border:2px solid rgba(223,230,236,.32);width:52px;height:52px;}
+  .tb.down,.tb.lit{background:rgba(255,179,64,.30);border-color:rgba(255,179,64,.9);}
+  #tFire{width:96px;height:96px;right:calc(var(--sr) + 22px);bottom:calc(var(--sb) + 22px);font-size:14px;
+    letter-spacing:.14em;background:rgba(140,24,12,.38);border-color:rgba(255,90,70,.65);}
+  #tFire.down{background:rgba(255,70,50,.45);border-color:#ff6a50;}
+  #tAim{width:60px;height:60px;right:calc(var(--sr) + 132px);bottom:calc(var(--sb) + 28px);font-size:11px;}
+  #tJump{width:60px;height:60px;right:calc(var(--sr) + 40px);bottom:calc(var(--sb) + 134px);font-size:11px;}
+  #tReload{right:calc(var(--sr) + 130px);bottom:calc(var(--sb) + 108px);}
+  #tCrouch{right:calc(var(--sr) + 206px);bottom:calc(var(--sb) + 32px);}
+  #tRun{right:calc(var(--sr) + 202px);bottom:calc(var(--sb) + 106px);}
+  #tPause{width:44px;height:44px;border-radius:10px;right:calc(var(--sr) + 12px);top:calc(var(--st) + 10px);
+    font-size:13px;letter-spacing:.1em;}
+  #tGuns{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 8px);display:flex;gap:6px;}
+  .tg{padding:10px 11px;border-radius:6px;font-size:10px;font-weight:700;letter-spacing:.1em;color:#e8eef3;
+    background:rgba(10,14,18,.45);border:1px solid rgba(223,230,236,.25);touch-action:none;}
+  .tg.lit{background:rgba(255,179,64,.28);border-color:rgba(255,179,64,.9);}
+  /* the HUD shrinks and moves to the top edge so the thumbs own the bottom corners */
+  html.touch #mapWrap{left:calc(var(--sl) + 10px);top:calc(var(--st) + 8px);transform:scale(.56);transform-origin:0 0;}
+  html.touch #vitals{left:calc(var(--sl) + 10px);top:calc(var(--st) + 122px);bottom:auto;transform:scale(.62);transform-origin:0 0;}
+  html.touch #comms{left:calc(var(--sl) + 10px);top:calc(var(--st) + 178px);bottom:auto;transform:scale(.8);transform-origin:0 0;}
+  html.touch #ammo{right:calc(var(--sr) + 66px);top:calc(var(--st) + 8px);bottom:auto;transform:scale(.58);transform-origin:100% 0;}
+  html.touch #feed{right:calc(var(--sr) + 12px);top:calc(var(--st) + 96px);transform:scale(.8);transform-origin:100% 0;}
+  html.touch #top{top:calc(var(--st) + 8px);transform:translateX(-50%) scale(.85);transform-origin:50% 0;}
+  html.touch #slots{display:none;}
+  /* menu: thumb controls replace the keyboard legend */
+  .tkeys{display:none;}
+  html.touch .keys{display:none;}
+  html.touch .keys.tkeys{display:grid;}
+  html.touch .key{grid-template-columns:108px 1fr;}
+  html.touch #startScreen .col{width:min(640px,82vw);}
+  @media (max-height:500px){
+    html.touch .slug,html.touch #startScreen .hint{display:none;}
+    html.touch #startScreen .rule{margin:8px 0;}
+  }
+  #rotate{position:absolute;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;
+    gap:18px;background:#05070a;font-size:12px;letter-spacing:.3em;font-weight:700;color:rgba(223,230,236,.7);text-align:center;padding:30px;}
+  #rotate b{font-size:54px;color:var(--amber);letter-spacing:0;}
+  @media (orientation:portrait){ html.touch #rotate{display:flex;} }
 </style>
 </head>
 <body>
@@ -349,6 +410,23 @@
 </div>
 
 <div id="pause"><div class="t">PAUSED</div><div class="s">CLICK TO RESUME</div></div>
+<div id="touch">
+  <div id="tMove"></div>
+  <div id="tLook"></div>
+  <div id="tStick"><div id="tKnob"></div></div>
+  <div class="tb" id="tFire">FIRE</div>
+  <div class="tb" id="tAim">AIM</div>
+  <div class="tb" id="tJump">JUMP</div>
+  <div class="tb" id="tReload">RELOAD</div>
+  <div class="tb" id="tCrouch">CROUCH</div>
+  <div class="tb" id="tRun">RUN</div>
+  <div class="tb" id="tPause">II</div>
+  <div id="tGuns">
+    <div class="tg" data-slot="0">M4</div><div class="tg" data-slot="1">PUMP</div>
+    <div class="tg" data-slot="2">P-9</div><div class="tg" data-slot="3">SNIPER</div>
+  </div>
+</div>
+<div id="rotate"><b>&#8635;</b>TURN YOUR DEVICE SIDEWAYS</div>
 
 <div class="screen" id="startScreen">
   <div class="slug tl">IRONHOLD // SECTOR 7</div>
@@ -370,6 +448,16 @@
       <div class="key"><kbd>1–4 / WHEEL</kbd> <span>WEAPONS</span></div>
       <div class="key"><kbd>V</kbd> <span>FIRE MODE</span></div>
       <div class="key"><kbd>ESC</kbd> <span>PAUSE</span></div>
+    </div>
+    <div class="keys tkeys">
+      <div class="key"><kbd>LEFT THUMB</kbd> <span>MOVE · PUSH FAR TO RUN</span></div>
+      <div class="key"><kbd>RIGHT THUMB</kbd> <span>LOOK AROUND</span></div>
+      <div class="key"><kbd>FIRE</kbd> <span>SHOOT · DRAG TO STEER</span></div>
+      <div class="key"><kbd>AIM</kbd> <span>AIM DOWN SIGHTS</span></div>
+      <div class="key"><kbd>JUMP</kbd> <span>TAP AGAIN TO DOUBLE</span></div>
+      <div class="key"><kbd>RUN</kbd> <span>SPRINT · STEADY SCOPE</span></div>
+      <div class="key"><kbd>CROUCH</kbd> <span>TAP TO TOGGLE</span></div>
+      <div class="key"><kbd>M4 · PUMP · P-9</kbd> <span>PICK A WEAPON</span></div>
     </div>
     <div class="cta">PRESS TO START</div>
     <div class="hint">ELIMINATE ALL 10 HOSTILES BEFORE THE CLOCK RUNS OUT</div>
@@ -414,6 +502,16 @@ if (typeof THREE === 'undefined') {
   document.getElementById('boot').textContent = 'FAILED TO LOAD THREE.JS — CHECK CONNECTION';
   throw new Error('three.js missing');
 }
+
+/* Touch devices (phones, tablets) get on-screen thumb controls in place of
+   pointer lock, which iOS does not offer. ?touch=1 or ?touch=0 forces a mode. */
+const TOUCH = (()=>{
+  const q = new URLSearchParams(location.search).get('touch');
+  if (q==='1') return true;
+  if (q==='0') return false;
+  return matchMedia('(pointer: coarse)').matches;
+})();
+if (TOUCH) document.documentElement.classList.add('touch');
 
 /* ------------------------------- helpers -------------------------------- */
 const clamp = THREE.MathUtils.clamp;
@@ -732,7 +830,7 @@ const SFX = (function(){
    ========================================================================= */
 const canvas   = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias:false, powerPreference:'high-performance', stencil:false });
-const DPR = Math.min(window.devicePixelRatio||1, 1.5);
+const DPR = Math.min(window.devicePixelRatio||1, TOUCH ? 1.25 : 1.5);   // phones: fewer pixels, more frames
 renderer.setPixelRatio(DPR);
 renderer.setSize(innerWidth, innerHeight);
 renderer.autoClear = false;
@@ -1260,7 +1358,7 @@ scene.add(new THREE.HemisphereLight(0xa6bacd, 0x6f6450, 0.74));
 const sun = new THREE.DirectionalLight(0xffdcae, 2.35);
 sun.position.copy(SUN_DIR).multiplyScalar(92);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048,2048);
+sun.shadow.mapSize.set(TOUCH?1024:2048, TOUCH?1024:2048);
 sun.shadow.camera.near = 24;
 sun.shadow.camera.far  = 230;
 sun.shadow.camera.left = -52; sun.shadow.camera.right = 52;
@@ -4727,6 +4825,8 @@ const keys = Object.create(null);
 let mouseDX=0, mouseDY=0;
 const SENS = 0.0022;
 let sensScale = 1;              // shrinks with ADS zoom so aim stays 1:1 on screen
+/* thumb-stick state, written by the touch controls and read by updatePlayer */
+const TOUCH_IN = { moveX:0, moveY:0, sprint:false, stickSprint:false, release:null };
 
 addEventListener('keydown', e=>{
   if (e.repeat) { if(['Space','KeyR','Digit1','Digit2','Digit3','Digit4','KeyV'].includes(e.code)) e.preventDefault(); return; }
@@ -4752,6 +4852,9 @@ addEventListener('mousemove', e=>{
 });
 addEventListener('mousedown', e=>{
   if (!G.running) return;
+  /* only a locked mouse fires: on touch screens the browser follows each tap
+     with a synthetic mousedown that would otherwise shoot */
+  if (document.pointerLockElement !== document.body) return;
   /* Latch the press. A click and release inside one frame — which is most
      quick taps at 140fps — used to set triggerHeld and clear it again before
      the update loop ever looked, and the shot simply never happened. The
@@ -4769,22 +4872,30 @@ addEventListener('wheel', e=>{
 }, {passive:true});
 addEventListener('contextmenu', e=>e.preventDefault());
 
+function pauseGame(){
+  if (!G.started || G.over) return;
+  G.paused = true; G.running=false; G.pausedAt = performance.now();
+  player.ads=false; player.adsK=0; player.adsEase=0;
+  UI._scopeK=-1; UI.scope.style.opacity=0; compMat.uniforms.scope.value=0;
+  UI.cross.classList.remove('hidden'); vmRoot.visible=true;
+  UI.pause.classList.add('on');
+  SFX.suspend();
+  if (TOUCH_IN.release) TOUCH_IN.release();
+}
+function resumeGame(){
+  G.paused = false;
+  UI.pause.classList.remove('on');
+  if (G.started && !G.over){ G.running = true; SFX.resume(); }
+}
 document.addEventListener('pointerlockchange', ()=>{
   const locked = document.pointerLockElement === document.body;
-  if (!locked && G.started && !G.over){
-    G.paused = true; G.running=false;
-    player.ads=false; player.adsK=0; player.adsEase=0;
-    UI._scopeK=-1; UI.scope.style.opacity=0; compMat.uniforms.scope.value=0;
-    UI.cross.classList.remove('hidden'); vmRoot.visible=true;
-    UI.pause.classList.add('on');
-    SFX.suspend();
-  } else if (locked){
-    G.paused = false;
-    UI.pause.classList.remove('on');
-    if (G.started && !G.over){ G.running = true; SFX.resume(); }
-  }
+  if (!locked && G.started && !G.over) pauseGame();
+  else if (locked) resumeGame();
 });
 function requestLock(){
+  /* no pointer lock on touch screens: the round simply runs */
+  if (TOUCH){ resumeGame(); return; }
+  if (!document.body.requestPointerLock) return;
   const p = document.body.requestPointerLock();
   if (p && p.catch) p.catch(()=>{});
   /* a denied request fires no pointerlockchange, which would leave the round
@@ -4799,8 +4910,126 @@ function requestLock(){
   }, 350);
 }
 UI.startScreen.addEventListener('click', ()=>{ SFX.init(); startGame(); });
-UI.pause.addEventListener('click', ()=>{ SFX.init(); requestLock(); });
+UI.pause.addEventListener('click', ()=>{
+  /* the tap that hit the pause button also lands a click on this overlay */
+  if (TOUCH && performance.now() - (G.pausedAt||0) < 450) return;
+  SFX.init(); requestLock();
+});
 $('restartBtn').addEventListener('click', e=>{ e.stopPropagation(); restart(); });
+
+/* ---- touch controls ----
+   Left half of the screen is a floating joystick: put a thumb down anywhere
+   and push. Right half drags the view. FIRE also drags the view while held,
+   so a thumb can shoot and track a target at once. */
+const TOUCH_LOOK = 2.4;         // a dragged thumb covers fewer pixels than a mouse
+(function(){
+  if (!TOUCH) return;
+  const layer = $('touch'), move = $('tMove'), look = $('tLook');
+  const stick = $('tStick'), knob = $('tKnob');
+  const THROW = 56;             // px of thumb travel for full deflection
+  let stickId = null, sx = 0, sy = 0;
+  const lookPts = new Map();    // pointerId -> [lastX, lastY]
+
+  function stickTo(dx, dy){
+    const d = Math.hypot(dx, dy), k = d > THROW ? THROW/d : 1;
+    dx *= k; dy *= k;
+    knob.style.transform = `translate(${dx}px,${dy}px)`;
+    const nx = dx/THROW, ny = -dy/THROW, m = Math.hypot(nx, ny);
+    if (m < 0.12){ TOUCH_IN.moveX = TOUCH_IN.moveY = 0; }   // dead zone for a resting thumb
+    else { TOUCH_IN.moveX = nx; TOUCH_IN.moveY = ny; }
+    TOUCH_IN.stickSprint = m > 0.94 && ny > 0.7;              // shove forward to run
+  }
+  function stickReset(){
+    stickId = null;
+    stick.style.left = stick.style.top = ''; stick.classList.remove('on');
+    knob.style.transform = '';
+    TOUCH_IN.moveX = TOUCH_IN.moveY = 0; TOUCH_IN.stickSprint = false;
+  }
+  move.addEventListener('pointerdown', e=>{
+    e.preventDefault();
+    if (stickId !== null) return;
+    stickId = e.pointerId; move.setPointerCapture(e.pointerId);
+    sx = e.clientX; sy = e.clientY;
+    stick.style.left = sx+'px'; stick.style.top = sy+'px'; stick.classList.add('on');
+    stickTo(0, 0);
+  });
+  move.addEventListener('pointermove', e=>{ if (e.pointerId === stickId) stickTo(e.clientX-sx, e.clientY-sy); });
+  const stickUp = e=>{ if (e.pointerId === stickId) stickReset(); };
+  move.addEventListener('pointerup', stickUp);
+  move.addEventListener('pointercancel', stickUp);
+
+  function lookStart(e){ lookPts.set(e.pointerId, [e.clientX, e.clientY]); }
+  function lookMove(e){
+    const p = lookPts.get(e.pointerId); if (!p) return;
+    if (G.running){ mouseDX += (e.clientX-p[0])*TOUCH_LOOK; mouseDY += (e.clientY-p[1])*TOUCH_LOOK; }
+    p[0] = e.clientX; p[1] = e.clientY;
+  }
+  function lookEnd(e){ lookPts.delete(e.pointerId); }
+  look.addEventListener('pointerdown', e=>{ e.preventDefault(); look.setPointerCapture(e.pointerId); lookStart(e); });
+  look.addEventListener('pointermove', lookMove);
+  look.addEventListener('pointerup', lookEnd);
+  look.addEventListener('pointercancel', lookEnd);
+
+  function btn(el, down, up, drags){
+    el.addEventListener('pointerdown', e=>{
+      e.preventDefault(); e.stopPropagation();
+      el.setPointerCapture(e.pointerId); el.classList.add('down');
+      if (drags) lookStart(e);
+      if (G.running && down) down();
+    });
+    if (drags) el.addEventListener('pointermove', lookMove);
+    const end = e=>{
+      if (!el.classList.contains('down')) return;
+      el.classList.remove('down');
+      if (drags) lookEnd(e);
+      if (up) up();
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    return el;
+  }
+  btn($('tFire'), ()=>{ player.triggerHeld = true; player.clickBuf = 0.12; },
+                  ()=>{ player.triggerHeld = false; player.triggerReleased = true; }, true);
+  const aimEl = btn($('tAim'), ()=>toggleADS());
+  btn($('tJump'), ()=>{ keys['Space'] = true; player.spaceEdge = true; }, ()=>{ keys['Space'] = false; });
+  btn($('tReload'), ()=>startReload());
+  const crouchEl = btn($('tCrouch'), ()=>{ keys['KeyC'] = !keys['KeyC']; });
+  btn($('tRun'), ()=>{ TOUCH_IN.sprint = true; }, ()=>{ TOUCH_IN.sprint = false; });
+  btn($('tPause'), ()=>pauseGame());
+  const guns = [...document.querySelectorAll('#tGuns .tg')];
+  guns.forEach(el=>btn(el, ()=>switchWeapon(+el.dataset.slot)));
+
+  /* let go of everything: pause, death, an app switch */
+  TOUCH_IN.release = ()=>{
+    stickReset(); lookPts.clear();
+    keys['Space'] = false; keys['KeyC'] = false; TOUCH_IN.sprint = false;
+    if (player.triggerHeld){ player.triggerHeld = false; player.triggerReleased = true; }
+    for (const el of layer.querySelectorAll('.down')) el.classList.remove('down');
+  };
+
+  /* show the controls only while a round is live, and mirror game state on them */
+  let shown = null, lastW = -1;
+  (function sync(){
+    requestAnimationFrame(sync);
+    const on = !!G.running;
+    if (on !== shown){ shown = on; layer.classList.toggle('on', on); if (!on) TOUCH_IN.release(); }
+    if (!on) return;
+    if (player.weapon !== lastW){ lastW = player.weapon; guns.forEach((g,i)=>g.classList.toggle('lit', i===lastW)); }
+    aimEl.classList.toggle('lit', !!player.ads);
+    crouchEl.classList.toggle('lit', !!keys['KeyC']);
+  })();
+
+  /* leaving the app, or turning the phone upright, pauses the round */
+  document.addEventListener('visibilitychange', ()=>{ if (document.hidden) pauseGame(); });
+  const portrait = matchMedia('(orientation: portrait)');
+  const onTurn = e=>{ if (e.matches) pauseGame(); };
+  if (portrait.addEventListener) portrait.addEventListener('change', onTurn); else portrait.addListener(onTurn);
+  /* Safari ignores user-scalable=no for pinches */
+  document.addEventListener('gesturestart', e=>e.preventDefault());
+
+  document.querySelector('#startScreen .cta').textContent = 'TAP TO START';
+  document.querySelector('#pause .s').textContent = 'TAP TO RESUME';
+})();
 
 /* =========================================================================
    14. SHOOTING
@@ -5797,7 +6026,7 @@ function updatePlayer(dt){
 
   /* scope sway: two slow sines at different rates so the drift never repeats
      on an obvious beat. holding shift settles it for three seconds. */
-  const shiftDown = !!(keys['ShiftLeft']||keys['ShiftRight']);
+  const shiftDown = !!(keys['ShiftLeft']||keys['ShiftRight']||TOUCH_IN.sprint||TOUCH_IN.stickSprint);
   if (scoped && shiftDown && !player.breathLock && player.breath<=0){
     player.breath = BREATH_TIME; player.breathHeld = true;
   }
@@ -5823,7 +6052,7 @@ function updatePlayer(dt){
   const wantCrouch = !!(keys['ControlLeft']||keys['ControlRight']||keys['KeyC']);
   const speedNow = Math.hypot(player.vel.x, player.vel.z);
   const wantSprint = shiftDown && !wantCrouch && !player.ads &&
-                     keys['KeyW'] && player.reloadT<=0;
+                     (keys['KeyW'] || TOUCH_IN.moveY>0.5) && player.reloadT<=0;
   if (!wantCrouch && player.crouch){
     /* only stand if there's headroom */
     const ceil = ceilingAt(player.pos.x, player.pos.z, player.pos.y+CROUCH_H);
@@ -5834,8 +6063,8 @@ function updatePlayer(dt){
   player.height = damp(player.height, player.crouch?CROUCH_H:STAND_H, 13, dt);
 
   /* ---- wish direction ---- */
-  const f = (keys['KeyW']?1:0) - (keys['KeyS']?1:0);
-  const s = (keys['KeyD']?1:0) - (keys['KeyA']?1:0);
+  const f = clamp((keys['KeyW']?1:0) - (keys['KeyS']?1:0) + TOUCH_IN.moveY, -1, 1);
+  const s = clamp((keys['KeyD']?1:0) - (keys['KeyA']?1:0) + TOUCH_IN.moveX, -1, 1);
   const sy = Math.sin(player.yaw), cy = Math.cos(player.yaw);
   let wx = (-sy*f) + (cy*s);
   let wz = (-cy*f) - (sy*s);
@@ -5845,6 +6074,10 @@ function updatePlayer(dt){
   let maxSpeed = player.crouch?CROUCH_SPEED:(player.sprint?SPRINT_SPEED:WALK_SPEED);
   if (player.reloadT>0) maxSpeed *= 0.86;
   maxSpeed *= 1 - 0.40*player.adsEase;
+  /* a half-pushed stick walks at part speed; with the stick let go nothing
+     caps the speed, so a jump keeps its momentum */
+  if (TOUCH_IN.moveX || TOUCH_IN.moveY)
+    maxSpeed *= Math.max(0.35, Math.min(1, Math.hypot(TOUCH_IN.moveX, TOUCH_IN.moveY)));
 
   const accel = player.onGround?ACCEL:AIR_ACCEL;
   if (wl>0){
