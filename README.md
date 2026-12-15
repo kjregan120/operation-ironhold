@@ -47,7 +47,7 @@ off silent mode to hear the sound. Add `?touch=1` or `?touch=0` to the URL to fo
 | `FIRE` | Fire; drag while holding to keep aiming |
 | `AIM` | Toggle aim down sights |
 | `JUMP` / `CROUCH` / `RELOAD` / `RUN` | As on the keyboard (`RUN` also steadies the scope) |
-| `M4` `PUMP` `P-9` `SNIPER` | Pick a weapon |
+| `M4` `PUMP` `P-9` `SNIPER` `RPG` | Pick a weapon |
 | `II` | Pause |
 
 ## Controls
@@ -62,7 +62,7 @@ off silent mode to hear the sound. Add `?touch=1` or `?touch=0` to the URL to fo
 | `Shift` | Sprint, or hold breath while scoped |
 | `Ctrl` | Crouch |
 | `Space` | Jump; tap again in the air to double jump; hold near a ledge to mantle |
-| `1` `2` `3` `4` | M4 carbine / KS-12 pump / P-9 sidearm / SR-7 Longbow |
+| `1` `2` `3` `4` `5` | M4 carbine / KS-12 pump / P-9 sidearm / SR-7 Longbow / RPG-L launcher |
 | `V` | Toggle the rifle between full auto and semi |
 | Mouse wheel | Cycle weapons |
 | `Esc` | Pause |
@@ -88,6 +88,7 @@ headshots, accuracy and time survived.
 | 2 | KS-12 Pump | 8 | 48 | Nine pellets per shell, pump between shots |
 | 3 | P-9 Sidearm | 15 | 90 | 430 rpm semi automatic, fastest draw |
 | 4 | SR-7 Longbow | 5 | 25 | Bolt action, a body hit kills |
+| 5 | RPG-L Launcher | 1 | 2 | Rocket with a 6 m blast; walls block it, and it hurts you too |
 
 Each carries a viewmodel built from primitives with gloved hands, sways against mouse
 movement, bobs in time with footsteps, dips off screen to reload and ejects brass that
@@ -108,6 +109,7 @@ spread, and costs 40% of your movement speed while held.
 | KS-12 Pump | 75 to 60 | 1.3x | Bead raised clear of the heat shield |
 | P-9 Sidearm | 75 to 50 | 1.7x | Three-dot irons with an open notch |
 | SR-7 Longbow | 75 to 15 | 5.8x | Scope overlay, mil-dot reticle |
+| RPG-L Launcher | 75 to 50 | 1.7x | Front post, left of the tube |
 
 The sniper is the one that changes the screen. Scoping swaps the crosshair for a full
 overlay and hides the weapon behind the glass, which the composite shader veils the way

@@ -320,8 +320,8 @@
   #tRun{right:calc(var(--sr) + 202px);bottom:calc(var(--sb) + 106px);}
   #tPause{width:44px;height:44px;border-radius:10px;right:calc(var(--sr) + 12px);top:calc(var(--st) + 10px);
     font-size:13px;letter-spacing:.1em;}
-  #tGuns{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 8px);display:flex;gap:6px;}
-  .tg{padding:10px 11px;border-radius:6px;font-size:10px;font-weight:700;letter-spacing:.1em;color:#e8eef3;
+  #tGuns{position:absolute;left:43%;transform:translateX(-50%);bottom:calc(var(--sb) + 8px);display:flex;gap:4px;}
+  .tg{padding:10px 8px;border-radius:6px;font-size:10px;font-weight:700;letter-spacing:.04em;color:#e8eef3;
     background:rgba(10,14,18,.45);border:1px solid rgba(223,230,236,.25);touch-action:none;}
   .tg.lit{background:rgba(255,179,64,.28);border-color:rgba(255,179,64,.9);}
   /* the HUD shrinks and moves to the top edge so the thumbs own the bottom corners */
@@ -398,6 +398,7 @@
     <div class="slot" data-slot="1"><b>2</b><span>KS-12 PUMP</span></div>
     <div class="slot" data-slot="2"><b>3</b><span>P-9 SIDEARM</span></div>
     <div class="slot" data-slot="3"><b>4</b><span>SR-7 LONGBOW</span></div>
+    <div class="slot" data-slot="4"><b>5</b><span>RPG-L LAUNCHER</span></div>
   </div>
 
   <div id="ammo">
@@ -424,6 +425,7 @@
   <div id="tGuns">
     <div class="tg" data-slot="0">M4</div><div class="tg" data-slot="1">PUMP</div>
     <div class="tg" data-slot="2">P-9</div><div class="tg" data-slot="3">SNIPER</div>
+    <div class="tg" data-slot="4">RPG</div>
   </div>
 </div>
 <div id="rotate"><b>&#8635;</b>TURN YOUR DEVICE SIDEWAYS</div>
@@ -445,7 +447,7 @@
       <div class="key"><kbd>SPACE</kbd> <span>JUMP · DOUBLE · MANTLE</span></div>
       <div class="key"><kbd>CTRL</kbd> <span>CROUCH</span></div>
       <div class="key"><kbd>R</kbd> <span>RELOAD</span></div>
-      <div class="key"><kbd>1–4 / WHEEL</kbd> <span>WEAPONS</span></div>
+      <div class="key"><kbd>1–5 / WHEEL</kbd> <span>WEAPONS</span></div>
       <div class="key"><kbd>V</kbd> <span>FIRE MODE</span></div>
       <div class="key"><kbd>ESC</kbd> <span>PAUSE</span></div>
     </div>
@@ -457,7 +459,7 @@
       <div class="key"><kbd>JUMP</kbd> <span>TAP AGAIN TO DOUBLE</span></div>
       <div class="key"><kbd>RUN</kbd> <span>SPRINT · STEADY SCOPE</span></div>
       <div class="key"><kbd>CROUCH</kbd> <span>TAP TO TOGGLE</span></div>
-      <div class="key"><kbd>M4 · PUMP · P-9</kbd> <span>PICK A WEAPON</span></div>
+      <div class="key"><kbd>M4 · PUMP · P-9 · RPG</kbd> <span>PICK A WEAPON</span></div>
     </div>
     <div class="cta">PRESS TO START</div>
     <div class="hint">ELIMINATE ALL 10 HOSTILES BEFORE THE CLOCK RUNS OUT</div>
@@ -741,6 +743,28 @@ const SFX = (function(){
       noise({type:'highpass',freq:1800,gain:.07*vol,dur:.28,atk:.02,pan,delay:delay+.02});
     }
   }
+  /* launcher: a soft thump out of the tube, then the motor's hiss pulling away */
+  function rocketLaunch(){
+    if(!ready) return;
+    noise({type:'lowpass',freq:700,gain:.95,dur:.30,atk:.001,sweep:160,verb:.6});
+    noise({type:'highpass',freq:1900,gain:.42,dur:.08,atk:.0005});
+    tone({type:'sine',f0:95,f1:34,dur:.30,gain:.55,lp:180});
+    noise({type:'bandpass',freq:3200,q:.9,gain:.26,dur:1.1,atk:.05,sweep:900,delay:.03});
+  }
+  /* explosion: a hard crack, a long low body and a rumbling tail off the steel */
+  function explosion(pan, dist){
+    if(!ready) return;
+    dist = dist||0;
+    const far = clamp(1 - dist/90, 0.18, 1);
+    const vol = far*far;
+    const delay = dist/340;
+    noise({type:'highpass',freq:2600,gain:.70*vol,dur:.05,atk:.0004,pan,delay});
+    noise({type:'lowpass',freq:650,gain:1.25*vol,dur:.95,atk:.002,sweep:110,pan,delay,verb:1.0});
+    tone({type:'sine',f0:72,f1:24,dur:.85,gain:.95*vol,lp:160,pan,delay});
+    tone({type:'triangle',f0:130,f1:30,dur:.50,gain:.50*vol,pan,delay});
+    noise({type:'bandpass',freq:850,q:.6,gain:.45*vol,dur:1.7,atk:.04,pan,delay:delay+.05,verb:.8});
+    noise({type:'highpass',freq:3000,gain:.12*vol,dur:.9,atk:.08,pan,delay:delay+.12});
+  }
   /* squelch + carrier blip under a squad callout */
   function radio(){
     noise({type:'bandpass',freq:2600,q:3.2,gain:.055,dur:.045,atk:.001});
@@ -820,7 +844,7 @@ const SFX = (function(){
   function suspend(){ if (ctx && ctx.state==='running') ctx.suspend(); }
   function resume(){ if (ctx && ctx.state==='suspended') ctx.resume(); }
 
-  return { init, gunshot, radio, dryFire, magOut, magIn, boltClick, pumpSound, boltCycle, shellDrop, footstep,
+  return { init, gunshot, rocketLaunch, explosion, radio, dryFire, magOut, magIn, boltClick, pumpSound, boltCycle, shellDrop, footstep,
            jumpSound, landSound, impactWall, impactFlesh, hitBeep, killChime, enemyDeath,
            heartbeat, damageTaken, alarm, suspend, resume };
 })();
@@ -4106,6 +4130,70 @@ function buildSniper(){
            adsRef:0.7105 };                                // scope centre
 }
 
+/* Shoulder-fired launcher. The tube runs past the right edge of the frame the
+   way it does over a real shoulder; the sight sits on the left of the tube, so
+   aiming puts the tube low and right of the eye instead of across the view.
+   The warhead is its own group so it can vanish once the round is away. */
+const WARHEAD_MAT = new THREE.MeshStandardMaterial({map:TEX_POLYMER, color:0x4d5538, metalness:.10, roughness:.70});
+const WARHEAD_TIP = new THREE.MeshStandardMaterial({map:TEX_GUNMETAL, color:0x6a6a62, metalness:.30, roughness:.42});
+linearizeMats({WARHEAD_MAT, WARHEAD_TIP});
+function buildLauncher(){
+  const G = new THREE.Group();
+  /* tube, bands, flared muzzle ring */
+  part(G, CYLZ(0.048,0.048,0.62,16), POLYTAN, 0,0,-0.31);
+  part(G, CYLZ(0.051,0.051,0.035,16), GLOVEPAD, 0,0,-0.36);
+  part(G, CYLZ(0.056,0.056,0.04,16), GUNMETAL, 0,0,-0.600);
+  /* everything behind the grip. Aiming pulls the eye back past it (the ADS
+     dolly), where it would fill the sight picture; on a real tube that part is
+     beside your cheek, out of view. So it is hidden while aiming. */
+  part(G, CYLZ(0.0475,0.0475,0.004,16), GLOVEPAD, 0,0,0.001);     // dark bore, seen only when aiming
+  const rear = new THREE.Group(); G.add(rear);
+  part(rear, CYLZ(0.048,0.048,0.32,16), POLYTAN, 0,0,0.16);
+  part(rear, CYLZ(0.051,0.051,0.035,16), GLOVEPAD, 0,0,0.10);
+  part(rear, CYLZ(0.066,0.051,0.11,16), GUNMETAL, 0,0,0.375);
+  part(rear, CYLZ(0.044,0.044,0.004,16), GLOVEPAD, 0,0,0.43);     // dark bore at the back
+  part(rear, B(0.022,0.060,0.20), POLYMER, -0.050,0.006,0.13);     // cheek heat shield
+  /* pistol grip + trigger */
+  const grip = new THREE.Group(); grip.position.set(0,-0.048,0.020); grip.rotation.x=-0.26; G.add(grip);
+  part(grip, B(0.036,0.115,0.052), POLYMER, 0,-0.058,0);
+  for (let i=0;i<4;i++) part(grip, B(0.038,0.009,0.056), GLOVEPAD, 0,-0.026-i*0.022,0);
+  part(G, B(0.034,0.020,0.10), GUNMETAL, 0,-0.052,-0.010);           // trigger housing
+  part(G, B(0.032,0.008,0.050), POLYMER, 0,-0.072,-0.045);           // guard
+  part(G, B(0.009,0.024,0.008), STEEL, 0,-0.066,-0.034);             // trigger
+  /* fore grip */
+  const fg = new THREE.Group(); fg.position.set(0,-0.048,-0.27); G.add(fg);
+  part(fg, B(0.034,0.11,0.042), POLYMER, 0,-0.050,0);
+  part(fg, B(0.040,0.016,0.060), GUNMETAL, 0,0.002,0);
+  /* sight on the left: rear aperture and front post on short arms */
+  const SX = -0.085, SY = 0.092;
+  part(G, B(0.050,0.012,0.026), GUNMETAL, -0.058,0.050,0.020);
+  part(G, B(0.010,0.030,0.012), GUNMETAL, SX,0.066,0.020);
+  part(G, TUBEZ(0.011,0.010,14), STEEL, SX,SY,0.020);
+  part(G, B(0.050,0.012,0.022), GUNMETAL, -0.058,0.050,-0.300);
+  part(G, B(0.007,0.034,0.007), STEEL, SX,0.072,-0.300);
+  part(G, B(0.005,0.006,0.007), ACCENT_R, SX,SY,-0.300);
+
+  /* warhead in the muzzle */
+  const warhead = new THREE.Group(); warhead.position.set(0,0,-0.62); G.add(warhead);
+  part(warhead, CYLZ(0.040,0.040,0.06,14), WARHEAD_MAT, 0,0,-0.02);
+  part(warhead, CYLZ(0.044,0.060,0.06,16), WARHEAD_MAT, 0,0,-0.08);
+  part(warhead, CYLZ(0.060,0.010,0.17,16), WARHEAD_MAT, 0,0,-0.195);
+  part(warhead, CYLZ(0.010,0.006,0.035,8), WARHEAD_TIP, 0,0,-0.295);
+
+  const muzzle = new THREE.Object3D(); muzzle.position.set(0,0,-0.62); G.add(muzzle);
+  const eject  = new THREE.Object3D(); eject.position.set(0,0,0.40); G.add(eject);
+
+  const hands = new THREE.Group(); G.add(hands);
+  const rh = makeHand(false); rh.position.set(0.008,-0.112,0.050); rh.rotation.set(0.30,0,0.12); hands.add(rh);
+  const lh = makeHand(true);  lh.position.set(-0.004,-0.112,-0.255); lh.rotation.set(0.24,0.10,-0.16);
+  hands.add(lh);
+
+  return { group:G, muzzle, eject, warhead, rear, hands,
+           basePos:new THREE.Vector3(0.205,-0.235,-0.660), baseRot:new THREE.Vector3(-0.020,0.070,0.050),
+           adsPos:new THREE.Vector3(-SX,-SY,-0.560), adsRot:new THREE.Vector3(0,0,0),
+           adsRef:0.560 + 0.300*0.86 };                    // front post
+}
+
 /* =========================================================================
    9. WEAPON DEFINITIONS
    ========================================================================= */
@@ -4152,7 +4240,22 @@ const WEAPONS = [
     reloadTime:3.10, drawTime:0.85, shakeAmt:0.80, range:220,
     falloffStart:220, falloffRange:1, falloffMin:1.0,
     adsFov:15, adsSpread:0.012, adsTime:0.20, scope:true, noise:60,
-    shellBig:true, build:buildSniper }
+    shellBig:true, build:buildSniper },
+  /* Not a hitscan gun: fireWeapon hands it to fireRocket, and the round does its
+     damage through explode(). damage is the extra a direct hit adds on top.
+     Three rockets a round (one loaded, two spare) — ten men and a three-minute
+     clock don't survive a deeper rack. Stays last in the list: the pump and
+     bolt code finds the shotgun and sniper by index. */
+  { id:'launcher', name:'RPG-L LAUNCHER', sound:'launcher', rocket:true,
+    magSize:1, reserve:2, maxReserve:2, damage:150, headMult:1.0,
+    rpm:60, auto:false, semiToggle:false, pellets:1,
+    spreadBase:0.004, spreadMax:0.020, spreadShot:0.010, spreadRecover:0.05,
+    moveSpread:0.020, airSpread:0.040, crouchMult:0.70,
+    recoilKick:0.14, recoilRot:0.12, camPitch:0.045, camYaw:0.008, fovKick:2.4,
+    reloadTime:3.0, drawTime:0.90, shakeAmt:0.70, range:120,
+    falloffStart:120, falloffRange:1, falloffMin:1.0,
+    adsFov:50, adsSpread:0.50, adsTime:0.20, noise:50,
+    shellBig:false, build:buildLauncher }
 ];
 
 /* build all viewmodels once, keep them parented under the animation rig */
@@ -4186,7 +4289,8 @@ const WICONS = [
   `<svg width="72" height="20" viewBox="0 0 72 20" fill="none"><path d="M2 8h30l3-3h10v3h23v4H45l-2 3H33l-2-3h-7l-3 7h-5l2-7H2z" fill="#dfe6ec" opacity=".85"/><rect x="20" y="12" width="6" height="7" fill="#dfe6ec" opacity=".85"/></svg>`,
   `<svg width="72" height="20" viewBox="0 0 72 20" fill="none"><path d="M2 9h20l4-4h8v4h36v3H34v3h-9l-3 6h-5l2-6H2z" fill="#dfe6ec" opacity=".85"/><rect x="34" y="12" width="16" height="3" fill="#dfe6ec" opacity=".85"/></svg>`,
   `<svg width="72" height="20" viewBox="0 0 72 20" fill="none"><path d="M26 5h30v6H44l-2 3h-6l-3 8h-6l3-8h-4z" fill="#dfe6ec" opacity=".85"/></svg>`,
-  `<svg width="72" height="20" viewBox="0 0 72 20" fill="none"><path d="M2 9h34l4-3h10v3h20v3H48l-2 3h-8l-3 6h-5l2-6H2z" fill="#dfe6ec" opacity=".85"/><rect x="22" y="2" width="22" height="4" rx="2" fill="#dfe6ec" opacity=".85"/><rect x="26" y="6" width="3" height="3" fill="#dfe6ec" opacity=".6"/><rect x="37" y="6" width="3" height="3" fill="#dfe6ec" opacity=".6"/></svg>`
+  `<svg width="72" height="20" viewBox="0 0 72 20" fill="none"><path d="M2 9h34l4-3h10v3h20v3H48l-2 3h-8l-3 6h-5l2-6H2z" fill="#dfe6ec" opacity=".85"/><rect x="22" y="2" width="22" height="4" rx="2" fill="#dfe6ec" opacity=".85"/><rect x="26" y="6" width="3" height="3" fill="#dfe6ec" opacity=".6"/><rect x="37" y="6" width="3" height="3" fill="#dfe6ec" opacity=".6"/></svg>`,
+  `<svg width="72" height="20" viewBox="0 0 72 20" fill="none"><path d="M2 7h4l2 1h44v5H8l-2 1H2z" fill="#dfe6ec" opacity=".85"/><path d="M52 7.5h5l9 3-9 3h-5z" fill="#dfe6ec" opacity=".85"/><rect x="22" y="13" width="4" height="6" fill="#dfe6ec" opacity=".85"/><rect x="38" y="13" width="3" height="5" fill="#dfe6ec" opacity=".85"/><rect x="14" y="3" width="3" height="4" fill="#dfe6ec" opacity=".6"/><rect x="40" y="3" width="2" height="4" fill="#dfe6ec" opacity=".6"/></svg>`
 ];
 
 /* =========================================================================
@@ -4557,7 +4661,9 @@ function updateAmmoUI(){
   UI.wname.textContent = w.name;
   UI.wmode.textContent = w.id==='rifle' ? (w.semi?'SEMI AUTO':'FULL AUTO')
                         : w.id==='shotgun' ? 'PUMP ACTION'
-                        : w.id==='sniper'  ? 'BOLT ACTION' : 'SEMI AUTO';
+                        : w.id==='sniper'  ? 'BOLT ACTION'
+                        : w.id==='launcher'? 'SINGLE SHOT' : 'SEMI AUTO';
+  if (w.vm.warhead) w.vm.warhead.visible = w.mag>0;
   if (UI._icon !== player.weapon){ UI._icon = player.weapon; UI.wicon.innerHTML = WICONS[player.weapon]; }
   const need = w.mag===0 || (w.mag <= w.magSize*0.25 && w.res>0);
   UI.reloadHint.textContent = (w.mag===0 && w.res===0) ? 'NO AMMO'
@@ -4829,16 +4935,17 @@ let sensScale = 1;              // shrinks with ADS zoom so aim stays 1:1 on scr
 const TOUCH_IN = { moveX:0, moveY:0, sprint:false, stickSprint:false, release:null };
 
 addEventListener('keydown', e=>{
-  if (e.repeat) { if(['Space','KeyR','Digit1','Digit2','Digit3','Digit4','KeyV'].includes(e.code)) e.preventDefault(); return; }
+  if (e.repeat) { if(['Space','KeyR','Digit1','Digit2','Digit3','Digit4','Digit5','KeyV'].includes(e.code)) e.preventDefault(); return; }
   keys[e.code]=true;
   if (e.code==='Space') player.spaceEdge = true;      // consumed by the jump/mantle step
-  if (['Space','KeyR','Digit1','Digit2','Digit3','Digit4','KeyV','Tab','ControlLeft'].includes(e.code)) e.preventDefault();
+  if (['Space','KeyR','Digit1','Digit2','Digit3','Digit4','Digit5','KeyV','Tab','ControlLeft'].includes(e.code)) e.preventDefault();
   if (!G.running) return;
   if (e.code==='KeyR') startReload();
   if (e.code==='Digit1') switchWeapon(0);
   if (e.code==='Digit2') switchWeapon(1);
   if (e.code==='Digit3') switchWeapon(2);
   if (e.code==='Digit4') switchWeapon(3);
+  if (e.code==='Digit5') switchWeapon(4);
   if (e.code==='KeyV'){
     const w = WEAPONS[player.weapon];
     if (w.semiToggle){ w.semi=!w.semi; SFX.boltClick(); updateAmmoUI(); }
@@ -5102,6 +5209,7 @@ function fireWeapon(){
   player.fireCooldown = 60/w.rpm;
   G.shots++;
   player.triggerReleased = false;
+  if (w.rocket){ fireRocket(w); return true; }
 
   /* refresh matrices so hitboxes are where they look */
   for (const e of enemies) if (!e.dead) e.obj.updateMatrixWorld(true);
@@ -5205,6 +5313,250 @@ function fireWeapon(){
   }
   updateAmmoUI();
   return true;
+}
+
+/* -------------------------------------------------------------------------
+   Rockets and explosions.
+
+   The launcher is the one weapon that isn't an instant ray: the round is a real
+   object that flies, so you can see it go, lead a runner, or miss. Each frame
+   it sweeps the segment it just covered against the same hit meshes and world
+   geometry the guns use, so it cannot tunnel through a container at speed.
+   explode() is shared, so anything else that goes bang later can reuse it.
+   ------------------------------------------------------------------------- */
+const ROCKET_SPEED = 38, ROCKET_LIFE = 3.5, ROCKET_GRAV = 1.6;
+const BLAST_R = 6.0;            // nothing past this takes damage
+const BLAST_MAX = 200;          // at the centre; a man has 100
+const BLAST_MIN = 30;           // at the edge
+const BLAST_SELF = 0.5;         // your own rocket hurts you, at half strength
+const DIRECT_BONUS = 150;       // on top, for the man the rocket actually struck
+const ROCKETS = [];
+for (let i=0;i<3;i++){
+  /* nose along +Z, so lookAt() points it where it is flying */
+  const g = new THREE.Group();
+  part(g, CYLZ(0.040,0.040,0.30,10), WARHEAD_MAT, 0,0,-0.05);
+  part(g, CYLZ(0.010,0.060,0.17,12), WARHEAD_MAT, 0,0,0.185);
+  part(g, CYLZ(0.006,0.010,0.035,8), WARHEAD_TIP, 0,0,0.285);
+  for (let k=0;k<4;k++){
+    const fin = part(g, B(0.004,0.07,0.08), GUNMETAL, 0,0,-0.17);
+    fin.rotation.z = k*PI/2;  fin.position.set(Math.sin(k*PI/2)*0.04, Math.cos(k*PI/2)*0.04, -0.17);
+  }
+  g.visible = false;
+  scene.add(g);
+  ROCKETS.push({ mesh:g, active:false, pos:new THREE.Vector3(), prev:new THREE.Vector3(),
+                 vel:new THREE.Vector3(), life:0, trail:0 });
+}
+const rocketRay = new THREE.Raycaster();
+const blastRay  = new THREE.Raycaster();
+const _rUp = new THREE.Vector3(), _rSeg = new THREE.Vector3(), _rAim = new THREE.Vector3();
+const _bTo = new THREE.Vector3(), _bFrom = new THREE.Vector3(), _bDir = new THREE.Vector3();
+let blastLightT = 0;
+
+function fireRocket(w){
+  camera.getWorldDirection(_fwd);
+  _rgt.crossVectors(_fwd,_up).normalize();
+  _rUp.crossVectors(_rgt,_fwd).normalize();
+  const spread = currentSpreadMult();
+  const a = Math.random()*PI*2, r = Math.random()*spread;
+  const dir = _fwd.clone().addScaledVector(_rgt, Math.cos(a)*r).addScaledVector(_rUp, Math.sin(a)*r).normalize();
+
+  /* The tube sits right of and below the eye at the hip, on the eye line when
+     aimed. Steer the round from there onto whatever the crosshair is on, so it
+     lands where you pointed instead of 20 cm to the right of it. */
+  const ads = player.adsEase;
+  const start = camera.position.clone().addScaledVector(_fwd, 0.7)
+    .addScaledVector(_rgt, 0.18*(1-ads)).addScaledVector(_rUp, -0.10*(1-ads));
+  shootRay.set(camera.position, dir);
+  shootRay.far = w.range;
+  const hits = shootRay.intersectObjects(enemyHitMeshes.concat(worldSolid), false);
+  _rAim.copy(camera.position).addScaledVector(dir, hits.length ? hits[0].distance : w.range);
+  const vdir = _rAim.clone().sub(start);
+  if (vdir.lengthSq() < 1.0) vdir.copy(dir); else vdir.normalize();
+
+  let rk = ROCKETS.find(x=>!x.active) || ROCKETS[0];
+  rk.active = true;
+  rk.prev.copy(camera.position);        // the first sweep starts at the eye: no firing through a wall you lean on
+  rk.pos.copy(start);
+  rk.vel.copy(vdir).multiplyScalar(ROCKET_SPEED);
+  rk.life = ROCKET_LIFE; rk.trail = 0;
+  rk.mesh.position.copy(start);
+  rk.mesh.lookAt(_bTo.copy(start).add(vdir));
+  rk.mesh.visible = true;
+  rk.fresh = true;
+
+  /* --- feedback --- */
+  SFX.rocketLaunch();
+  alertToGunfire(w.noise || 50);
+  w.spread = Math.min(w.spreadMax, w.spread + w.spreadShot);
+  player.burstCount++; player.burstIdle = 0;
+  player.recoilVelP += w.camPitch * 38 * 1.3;
+  player.recoilVelY += (Math.random()-0.5) * w.camYaw * 38;
+  player.shake = Math.min(1.4, player.shake + w.shakeAmt*0.5);
+  player.fovKick = Math.min(3.2, player.fovKick + (w.fovKick||1.0));
+  vmKick(w);
+  flashT = flashDur;
+  flashPower = 1.6;
+  /* backblast: smoke thrown out behind the shoulder */
+  const back = camera.position.clone().addScaledVector(_fwd, -0.5).addScaledVector(_rgt, 0.18);
+  for (let i=0;i<9;i++){
+    spawnParticle(PS_SOFT, back.x, back.y-0.05, back.z,
+      -_fwd.x*rand(2,6)+rand(-.8,.8), rand(-.2,.8), -_fwd.z*rand(2,6)+rand(-.8,.8),
+      {color:[0.66,0.64,0.61], size:0.22, grow:1.2, life:rand(0.7,1.4), drag:2.2, grav:0.4, alpha:0.42});
+  }
+  for (let i=0;i<4;i++){
+    spawnParticle(PS_SOFT, start.x, start.y, start.z,
+      vdir.x*rand(1,3)+rand(-.4,.4), rand(.1,.6), vdir.z*rand(1,3)+rand(-.4,.4),
+      {color:[0.70,0.68,0.65], size:0.14, grow:0.8, life:rand(0.5,0.9), drag:2.6, grav:0.5, alpha:0.38});
+  }
+  updateAmmoUI();
+}
+
+function updateRockets(dt){
+  /* blast light fades whether or not anything is still flying */
+  if (blastLightT > 0){
+    blastLightT -= dt;
+    const k = clamp(blastLightT/0.45, 0, 1);
+    muzzleLight.intensity = k*k*14;
+    if (blastLightT <= 0) muzzleLight.intensity = 0;
+  }
+  let any = false;
+  for (const rk of ROCKETS) if (rk.active){ any = true; break; }
+  if (!any) return;
+  for (const e of enemies) if (!e.dead) e.obj.updateMatrixWorld(true);
+  const targets = enemyHitMeshes.concat(worldSolid);
+
+  for (const rk of ROCKETS){
+    if (!rk.active) continue;
+    rk.life -= dt;
+    if (!rk.fresh) rk.prev.copy(rk.pos);
+    else rk.fresh = false;            // first sweep runs eye → muzzle → first step
+    rk.vel.y -= ROCKET_GRAV*dt;
+    rk.pos.addScaledVector(rk.vel, dt);
+
+    _rSeg.subVectors(rk.pos, rk.prev);
+    const len = _rSeg.length();
+    if (len > 1e-5){
+      _rSeg.divideScalar(len);
+      rocketRay.set(rk.prev, _rSeg);
+      rocketRay.far = len;
+      const hits = rocketRay.intersectObjects(targets, false);
+      if (hits.length){
+        const h = hits[0];
+        const ud = h.object.userData;
+        const direct = (ud && ud.enemy && !ud.enemy.dead) ? ud.enemy : null;
+        _hitN.set(0,1,0);
+        if (!direct && h.face) _hitN.copy(h.face.normal).transformDirection(h.object.matrixWorld);
+        else if (direct) _hitN.copy(_rSeg).negate();
+        /* just short of the surface, so the blast's own sight lines start in open air */
+        const at = h.point.clone().addScaledVector(_rSeg, -0.12);
+        detonate(rk, at, _rSeg.clone(), _hitN.clone(), direct);
+        continue;
+      }
+    }
+    if (rk.life <= 0 || rk.pos.y < -1){ detonate(rk, rk.pos.clone(), _rSeg.clone(), new THREE.Vector3(0,1,0), null); continue; }
+
+    rk.mesh.position.copy(rk.pos);
+    rk.mesh.lookAt(_bTo.copy(rk.pos).add(rk.vel));
+    /* motor flame every frame, smoke every 30 cm of flight */
+    const tail = _bFrom.copy(rk.vel).normalize();
+    spawnParticle(PS_SPARK, rk.pos.x - tail.x*0.24, rk.pos.y - tail.y*0.24, rk.pos.z - tail.z*0.24,
+      -tail.x*2, -tail.y*2, -tail.z*2,
+      {color:[1.0,0.82,0.45], size:0.16, life:0.06, drag:1, grav:0});
+    rk.trail += len;
+    while (rk.trail > 0.30){
+      rk.trail -= 0.30;
+      spawnParticle(PS_SOFT, rk.pos.x - tail.x*(0.3+rk.trail), rk.pos.y - tail.y*(0.3+rk.trail), rk.pos.z - tail.z*(0.3+rk.trail),
+        rand(-.25,.25), rand(.05,.35), rand(-.25,.25),
+        {color:[0.74,0.72,0.69], size:0.12, grow:0.75, life:rand(0.8,1.4), drag:1.8, grav:0.25, alpha:0.36});
+    }
+  }
+}
+
+function detonate(rk, point, dir, normal, direct){
+  rk.active = false;
+  rk.mesh.visible = false;
+  explode(point, dir, normal, direct);
+}
+
+/** true if nothing solid sits between a and b */
+function blastClear(a, b){
+  _bDir.subVectors(b, a);
+  const d = _bDir.length();
+  if (d < 0.05) return true;
+  _bDir.divideScalar(d);
+  blastRay.set(a, _bDir);
+  blastRay.far = d - 0.05;
+  return blastRay.intersectObjects(worldSolid, false).length === 0;
+}
+
+function explode(point, dir, normal, direct){
+  const span = BLAST_MAX - BLAST_MIN;
+  const falloff = d => BLAST_MIN + span*clamp(1 - (d-1)/(BLAST_R-1), 0, 1);
+
+  /* --- damage: anyone in range with open air between them and the blast --- */
+  let hitAny = false, killedAny = false;
+  for (const e of enemies){
+    if (e.dead) continue;
+    _bTo.set(e.obj.position.x, e.obj.position.y + 1.1, e.obj.position.z);
+    const d = _bTo.distanceTo(point);
+    let dmg;
+    if (e === direct) dmg = falloff(0) + DIRECT_BONUS;
+    else {
+      if (d > BLAST_R) continue;
+      /* chest first, then head: half a container is cover from a bullet, not from this */
+      if (!blastClear(point, _bTo) && !blastClear(point, _bTo.set(_bTo.x, _bTo.y + 0.55, _bTo.z))) continue;
+      dmg = falloff(d);
+    }
+    const push = _bDir.set(e.obj.position.x - point.x, 0, e.obj.position.z - point.z);
+    if (push.lengthSq() < 1e-4) push.copy(dir); push.normalize();
+    hitAny = true;
+    if (damageEnemy(e, dmg, false, push.clone(), _bTo.clone())) killedAny = true;
+  }
+  if (hitAny){ G.hits++; SFX.hitBeep(false); showHitmark(killedAny); }
+
+  playerChest(_bTo);
+  const dp = _bTo.distanceTo(point);
+  if (dp < BLAST_R && blastClear(point, _bTo)) damagePlayer(falloff(dp)*BLAST_SELF, point.clone());
+
+  /* --- feel --- */
+  const dc = camera.position.distanceTo(point);
+  SFX.explosion(clamp((point.x-camera.position.x)/14,-1,1), dc);
+  player.shake = Math.min(1.6, player.shake + 1.3*clamp(1 - dc/32, 0, 1));
+  _noiseCd = 0;                      // a blast is its own alert, not part of the last burst
+  alertToGunfire(60);
+  muzzleLight.position.copy(point).addScaledVector(normal, 0.6);
+  blastLightT = 0.45;
+
+  /* --- look: smoke, then fire over it, then sparks and debris ---
+     The fire is mostly alpha-blended: additive orange over this sky just turns
+     white. Smoke goes in first because later particles draw on top. */
+  const P = point;
+  for (let i=0;i<24;i++){
+    spawnParticle(PS_SOFT, P.x+rand(-.7,.7), P.y+rand(0,.8), P.z+rand(-.7,.7),
+      rand(-2.2,2.2)+normal.x*1.6, rand(0.6,3.0), rand(-2.2,2.2)+normal.z*1.6,
+      {color: i<15 ? [0.07,0.065,0.06] : [0.20,0.19,0.18], size:rand(0.9,1.6), grow:rand(1.8,3.4),
+       life:rand(1.4,2.8), drag:1.7, grav:0.7, alpha:0.50});
+  }
+  for (let i=0;i<26;i++){
+    const v = new THREE.Vector3(rand(-1,1), rand(-0.2,1.1), rand(-1,1)).addScaledVector(normal, 0.7)
+              .normalize().multiplyScalar(rand(2,9));
+    spawnParticle(PS_SOFT, P.x,P.y,P.z, v.x,v.y,v.z,
+      {color: i<15 ? [0.95,0.22,0.02] : [1.0,0.52,0.08], size: i<15 ? rand(0.9,1.5) : rand(0.5,0.9),
+       grow:0.9, life:rand(0.22,0.55), drag:5.0, grav:2.0, alpha:0.85});
+  }
+  spawnParticle(PS_SPARK, P.x,P.y,P.z, 0,0,0,
+    {color:[1.0,0.70,0.30], size:3.2, life:0.10, drag:0, grav:0, alpha:0.8});
+  for (let i=0;i<34;i++){
+    const v = new THREE.Vector3(rand(-1,1), rand(-0.2,1.2), rand(-1,1)).addScaledVector(normal, 0.6)
+              .normalize().multiplyScalar(rand(6,16));
+    spawnParticle(PS_SPARK, P.x,P.y,P.z, v.x,v.y,v.z,
+      {color:[1.0,0.55,0.16], size:0.07, life:rand(0.3,0.8), drag:1.2, grav:-14});
+  }
+  for (let i=0;i<14;i++){
+    const v = new THREE.Vector3(rand(-1,1), rand(0.5,1.6), rand(-1,1)).normalize().multiplyScalar(rand(4,9));
+    spawnParticle(PS_SOFT, P.x,P.y,P.z, v.x,v.y,v.z,
+      {color:[0.05,0.05,0.045], size:0.09, life:rand(0.8,1.5), drag:0.4, grav:-13});
+  }
 }
 
 /* -------------------------------------------------------------------------
@@ -6261,6 +6613,9 @@ function updatePlayer(dt){
     if (w.auto && !w.semi){ if (fireWeapon()) player.clickBuf = 0; }
     else if (player.triggerReleased){ if (fireWeapon()) player.clickBuf = 0; }
   }
+  /* a single-shot tube is reloaded as soon as the recoil settles */
+  if (w.rocket && w.mag===0 && w.res>0 && !player.dead && player.fireCooldown<=0 &&
+      player.reloadT<=0 && player.switching<=0) startReload();
 
   /* ---- reload ---- */
   if (player.reloadT>0){
@@ -6437,6 +6792,7 @@ function updateViewmodel(dt, mdx, mdy){
 
   /* ---- ADS: slide the sight onto the camera axis ---- */
   const ae = player.adsEase;
+  if (vm.rear) vm.rear.visible = ae < 0.35;
   if (ae > 0.0005 && vm.adsPos){
     px = lerp(px, vm.adsPos.x, ae);
     py = lerp(py, vm.adsPos.y, ae);
@@ -6544,6 +6900,8 @@ function resetWorldState(){
   for (const d of DECALS) d.visible=false;
   for (const s of SHELLS){ s.life=0; s.mesh.visible=false; s.mesh.scale.setScalar(1); }
   for (const t of TRACERS) t.mesh.visible=false;
+  for (const rk of ROCKETS){ rk.active=false; rk.mesh.visible=false; }
+  blastLightT=0; muzzleLight.intensity=0;
   for (const sys of [PS_SPARK,PS_SOFT]){
     for (let i=0;i<sys.count;i++){ sys.data[i].life=0; sys.alp[i]=0; }
     sys.geo.attributes.palpha.needsUpdate = true;
@@ -6657,6 +7015,7 @@ function frame(now){
     G.time -= dt;
     if (G.grace > 0) G.grace -= dt;
     updatePlayer(dt);
+    updateRockets(dt);
     updateCombatDirector();
     for (const e of enemies) updateEnemy(e, dt);
     if (G.time<=0){ G.time=0; endGame(false); }
