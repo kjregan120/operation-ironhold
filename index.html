@@ -11,6 +11,21 @@
 <meta name="description" content="Ten hostiles hold a container yard. You have three minutes. The entire game — world, weapons, AI and audio — is one 290 KB HTML file with no build step and no asset files.">
 <meta name="author" content="Prasenjit">
 <meta name="theme-color" content="#0a0c0e">
+<!-- Google Analytics, same property as zerosparse.com. Loads only on the live
+     site (not local copies, forks or the Wavedash build), and not when the
+     browser sends Global Privacy Control. -->
+<script>
+if (location.hostname === 'operation-ironhold.zerosparse.com' && !navigator.globalPrivacyControl) {
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { dataLayer.push(arguments); };
+  gtag('js', new Date());
+  gtag('config', 'G-NJRPMQ0YSF');
+  const ga = document.createElement('script');
+  ga.async = true;
+  ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-NJRPMQ0YSF';
+  document.head.appendChild(ga);
+}
+</script>
 <link rel="canonical" href="https://operation-ironhold.zerosparse.com/">
 
 <meta property="og:type" content="website">
